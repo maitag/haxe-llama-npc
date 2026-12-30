@@ -27,22 +27,18 @@ class Main extends Application
 	
 	public function startSample(window:Window)
 	{
-		var aiAvailable = false;
-
 		LLMStartupLoader.boot(
-			// 1. Wird alle 250ms aufgerufen fuer progress handler
+			// PROGRESS handler calls every 250 milliseconds 
 			(progress, statusText) -> {
 				trace(progress, statusText);
 			},
-			// 2. KI ist geladen und bereit!
+			// LLAMA is R E A :D Y
 			() -> {
-				aiAvailable = true;
 				trace("LLMA is ready.");
 				llmaIsReady();
 			},
-			// 3. Fallback, falls blockiert, zu wenig RAM etc
+			// ERROR
 			(errorMsg) -> {
-				aiAvailable = false;
 				throw("error, can't start llma-server.");
 			}
 		);
@@ -50,16 +46,24 @@ class Main extends Application
 	
 	public function llmaIsReady()
 	{
-		// load old talk-state:
+
+		// to load old talk-state:
 		// var loadedBorin = NPCAgent.fromSaveJson(sys.io.File.getContent("borin_save.json"));
+		
+		// load global PROMPT texts
+		var prompt = new NPCPrompt.GermanRPG();
 
 		var borin = new NPCAgent(
 			"npc_borin",
-			'Du bist Borin, ein stolzer Zwergenschmied (Waffen- und Rüstungsschmied). Das Tor deiner Schmiede hat die Objekt-ID "forge_gate".'
+			'Du bist Borin, ein stolzer Zwergenschmied (Waffen- und Rüstungsschmied).'+
+			'Das Tor deiner Schmiede hat die Objekt-ID "forge_gate".',
+			prompt
 		);
 		var guard = new NPCAgent(
 			"npc_guard_01",
-			"Du bist Markus, ein pflichtbewusster aber etwas neugieriger Stadtwächter. Du bist mit Schmied Borin ('npc_borin') befreundet und hilfst ihm, Geheimnisse zu bewahren."
+			'Du bist Markus, ein pflichtbewusster aber etwas neugieriger Stadtwächter.'+
+			'Du bist mit Schmied Borin ("npc_borin") befreundet und hilfst ihm Geheimnisse zu bewahren.',
+			prompt
 		);
 				
 		// Den anwesenden Personenkreis in beiden Agents bekannt machen
